@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { vscode } from '../vscode';
 import { I18nText } from '../i18n';
 
@@ -13,6 +13,10 @@ interface Props {
   modDirs: ModDir[];
   setModDirs: (dirs: ModDir[]) => void;
   setHasChanges: (changed: boolean) => void;
+  hasChanges: boolean;
+  onManageMod: (index: number) => void;
+  focusManageIndex: number | null;
+  onManageFocusReturned: () => void;
 }
 
 type ReviewStatus = 'idle' | 'queued' | 'running' | 'clean' | 'issues' | 'error';
@@ -46,12 +50,22 @@ const createReportName = (path: string, index: number) => {
   return `${String(index + 1).padStart(2, '0')}-${safeName}.md`;
 };
 
-export const ModDirectories: React.FC<Props> = ({ t, modDirs, setModDirs, setHasChanges }) => {
+export const ModDirectories: React.FC<Props> = ({
+  t,
+  modDirs,
+  setModDirs,
+  setHasChanges,
+  hasChanges,
+  onManageMod,
+  focusManageIndex,
+  onManageFocusReturned,
+}) => {
   const [reviewStates, setReviewStates] = useState<Record<string, ReviewState>>({});
   const [reviewLauncherOpen, setReviewLauncherOpen] = useState(false);
   const [selectedReviewTarget, setSelectedReviewTarget] = useState<string | null>(null);
   const [listExpanded, setListExpanded] = useState(true);
   const [showAllModDirs, setShowAllModDirs] = useState(false);
+  const manageButtonRefs = useRef<Record<number, HTMLButtonElement | null>>({});
 
   const availableReviewTargets: ReviewTarget[] = modDirs.map((dir, index) => ({
       targetId: `mod:${dir.path}`,
@@ -72,6 +86,22 @@ export const ModDirectories: React.FC<Props> = ({ t, modDirs, setModDirs, setHas
   const visibleModDirs = hasOverflowingModDirs && !showAllModDirs
     ? modDirs.slice(0, COLLAPSED_MOD_LIMIT)
     : modDirs;
+
+  useEffect(() => {
+    if (focusManageIndex === null) return;
+    setListExpanded(true);
+    if (focusManageIndex >= COLLAPSED_MOD_LIMIT) setShowAllModDirs(true);
+    const frame = window.requestAnimationFrame(() => {
+      const button = manageButtonRefs.current[focusManageIndex];
+      if (!button?.isConnected) return;
+      const focusTarget = button.disabled
+        ? button.closest('.mod-item')?.querySelector<HTMLInputElement>('.mod-path')
+        : button;
+      focusTarget?.focus({ preventScroll: true });
+      onManageFocusReturned();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [focusManageIndex, onManageFocusReturned]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -350,6 +380,17 @@ export const ModDirectories: React.FC<Props> = ({ t, modDirs, setModDirs, setHas
                   />
                   <span>{t.hotReload}</span>
                 </label>
+                <button
+                  ref={(button) => { manageButtonRefs.current[idx] = button; }}
+                  type="button"
+                  className="btn-icon manage"
+                  disabled={hasChanges}
+                  onClick={() => onManageMod(idx)}
+                  title={hasChanges ? t.manageModSaveFirst : t.manageMod}
+                  aria-label={hasChanges ? t.manageModSaveFirst : `${t.manageMod}: ${folderName || dir.path}`}
+                >
+                  <span className="codicon codicon-settings-gear" aria-hidden="true"></span>
+                </button>
                 <button
                   type="button"
                   className="btn-icon delete"

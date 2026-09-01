@@ -7,6 +7,12 @@ import { dynamicLibraryManager } from './native/dynamicLibraryManager';
 import { GameDebuggerPanel, HostBridgeManager, PreparedHostBridgeLaunch } from './hostBridge';
 import { shutdownAllNativeProfilerCaptures } from './hostBridge/nativeProfilerCapture';
 import { McdevConfigStore } from './config';
+import { ProjectOperationsService } from './projectOperations';
+import {
+    MCDK_PREVIEW_SCHEME,
+    McdevPreviewDocumentProvider
+} from './projectOperations/previewDocumentProvider';
+import { resolveExtensionFeatureGate } from './activationGate';
 import { 
     McDevToolsDebugConfigurationProvider,
     McdbgDebugConfigurationProvider,
@@ -17,6 +23,8 @@ let extensionContext: vscode.ExtensionContext;
 let mcdevConfigStore: McdevConfigStore | undefined;
 let hostBridgeManager: HostBridgeManager | undefined;
 let gameDebuggerPanel: GameDebuggerPanel | undefined;
+let projectOperationsService: ProjectOperationsService | undefined;
+let previewDocumentProvider: McdevPreviewDocumentProvider | undefined;
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
     console.log('Minecraft ModPC Debug 插件已激活');
@@ -24,6 +32,22 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
     mcdevConfigStore = new McdevConfigStore();
     context.subscriptions.push(mcdevConfigStore);
+    projectOperationsService = new ProjectOperationsService({
+        executablePath: path.join(
+            context.extensionPath,
+            'bin',
+            'native',
+            'windows',
+            'x64',
+            'mcdk.exe'
+        )
+    });
+    context.subscriptions.push(projectOperationsService);
+    previewDocumentProvider = new McdevPreviewDocumentProvider(projectOperationsService);
+    context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider(
+        MCDK_PREVIEW_SCHEME,
+        previewDocumentProvider
+    ));
     hostBridgeManager = await HostBridgeManager.create(context, mcdevConfigStore);
     context.subscriptions.push(hostBridgeManager);
     gameDebuggerPanel = new GameDebuggerPanel(context.extensionUri, hostBridgeManager);
@@ -37,15 +61,33 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const config = vscode.workspace.getConfiguration('mcdev-tools');
     const userEnabled = config.get<boolean>('enable', false);
     const isAddon = workspaceFolder ? isMinecraftAddonWorkspace(workspaceFolder) : false;
-    const pluginEnabled = userEnabled || isAddon;
+    const featureGate = resolveExtensionFeatureGate(
+        workspaceFolder !== undefined,
+        userEnabled,
+        isAddon
+    );
 
-    // 设置上下文
-    vscode.commands.executeCommand('setContext', 'mcdev-tools:enabled', pluginEnabled);
-    vscode.commands.executeCommand('setContext', 'mcdev-tools:showSidebar', pluginEnabled);
+    // Preserve the legacy game/debug feature gate while allowing mcdk's broader
+    // project inspector to decide whether every open workspace is a valid project.
+    vscode.commands.executeCommand(
+        'setContext',
+        'mcdev-tools:enabled',
+        featureGate.gameFeaturesEnabled
+    );
+    vscode.commands.executeCommand(
+        'setContext',
+        'mcdev-tools:showSidebar',
+        featureGate.sidebarVisible
+    );
 
-    // 只有启用时才注册侧边栏提供器
-    if (pluginEnabled) {
-        const sidebarProvider = new McDevToolsSidebarProvider(context.extensionUri, mcdevConfigStore);
+    if (featureGate.sidebarVisible) {
+        const sidebarProvider = new McDevToolsSidebarProvider(
+            context.extensionUri,
+            mcdevConfigStore,
+            projectOperationsService,
+            previewDocumentProvider,
+            context.workspaceState
+        );
         const sidebarDisp = vscode.window.registerWebviewViewProvider('mcdev-tools.sidebar', sidebarProvider);
         context.subscriptions.push(sidebarProvider, sidebarDisp);
         console.log('McDevToolsSidebarProvider 已注册');
@@ -182,7 +224,19 @@ async function showSidebarPanel(context: vscode.ExtensionContext): Promise<void>
     if (!mcdevConfigStore) {
         throw new Error('.mcdev.json configuration store is not initialized');
     }
-    const provider = new McDevToolsSidebarProvider(context.extensionUri, mcdevConfigStore);
+    if (!projectOperationsService) {
+        throw new Error('Project operations service is not initialized');
+    }
+    if (!previewDocumentProvider) {
+        throw new Error('Project preview document provider is not initialized');
+    }
+    const provider = new McDevToolsSidebarProvider(
+        context.extensionUri,
+        mcdevConfigStore,
+        projectOperationsService,
+        previewDocumentProvider,
+        context.workspaceState
+    );
     provider.resolveWebviewPanel(panel);
     context.subscriptions.push(provider);
 }
@@ -267,9 +321,12 @@ export async function deactivate(): Promise<void> {
     const panel = gameDebuggerPanel;
     const bridgeManager = hostBridgeManager;
     const configStore = mcdevConfigStore;
+    const projectOperations = projectOperationsService;
     gameDebuggerPanel = undefined;
     hostBridgeManager = undefined;
     mcdevConfigStore = undefined;
+    projectOperationsService = undefined;
+    previewDocumentProvider = undefined;
 
     try {
         ptvsd.cleanupAllSessions();
@@ -289,6 +346,11 @@ export async function deactivate(): Promise<void> {
             configStore?.dispose();
         } catch (error) {
             console.error('Failed to dispose the .mcdev.json configuration store', error);
+        }
+        try {
+            projectOperations?.dispose();
+        } catch (error) {
+            console.error('Failed to dispose the project operations service', error);
         }
     } finally {
         try {

@@ -30,6 +30,7 @@ export interface ModDirConfig {
 
 /** .mcdev.json 配置结构 */
 export interface McdevConfig {
+    game_executable_path?: string;
     included_mod_dirs?: (string | ModDirConfig)[];
     log_protocol?: 0 | 1;
     world_name?: string;
@@ -80,3 +81,30 @@ export interface McdevConfig {
     };
     [key: string]: unknown;
 }
+
+export interface VanillaSkin {
+    readonly id: string;
+    readonly name: string;
+    readonly texture: string;
+    readonly path: string;
+    readonly slim: boolean;
+    readonly previewUri: string;
+    readonly kind: 'vanilla' | 'netease4d';
+}
+
+export interface CustomSkin {
+    readonly path: string;
+    readonly slim: boolean;
+}
+
+export type VanillaSkinsErrorCode =
+    | 'game_not_found'
+    | 'catalog_not_found'
+    | 'catalog_invalid'
+    | 'no_skins';
+
+export type SkinPreviewErrorCode =
+    | 'skin_not_found'
+    | 'skin_not_png'
+    | 'skin_too_large'
+    | 'skin_unreadable';
