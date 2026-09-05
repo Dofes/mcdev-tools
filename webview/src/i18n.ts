@@ -75,6 +75,40 @@ export interface I18nText {
   skinPath: string;
   browseSkin: string;
   currentSkin: string;
+  skinSelect: string;
+  skinVanillaCatalog: string;
+  skinNetease4DCatalog: string;
+  skinNetease4DDetail: string;
+  skinVanillaSelect: string;
+  skinVanillaSelectPlaceholder: string;
+  skinUseDefaultSteve: string;
+  skinCustomReference: string;
+  skinAddCustom: string;
+  skinAddCustomAction: string;
+  skinRemoveCustom: string;
+  skinNoCustomSkins: string;
+  skinCustomPathPlaceholder: string;
+  skinCatalogLoading: string;
+  skinCatalogGameNotFound: string;
+  skinCatalogNotFound: string;
+  skinCatalogInvalid: string;
+  skinCatalogEmpty: string;
+  skinSource: string;
+  skinSourceDefault: string;
+  skinSourceVanilla: string;
+  skinSourceNetease4D: string;
+  skinSourceCustom: string;
+  skinSourceLegacy: string;
+  skinLegacyUnmatched: string;
+  skinPreviewLoading: string;
+  skinPreviewEmpty: string;
+  skinPreviewNotFound: string;
+  skinPreviewNotPng: string;
+  skinPreviewTooLarge: string;
+  skinPreviewUnreadable: string;
+  skinPreviewAlt: string;
+  skinClassicModel: string;
+  skinSlimModel: string;
   userSettings: string;
   userName: string;
   windowStyle: string;
@@ -331,6 +365,68 @@ export interface I18nText {
   nativeProfilerReveal: string;
   nativeProfilerSaved: string;
   nativeProfilerTruncated: string;
+  projectRefresh: string;
+  projectSummary: string;
+  projectCurrentWorkspace: string;
+  projectVersionUnknown: string;
+  projectBehaviorPacks: string;
+  projectResourcePacks: string;
+  projectScanIssues: string;
+  projectNoWorkspace: string;
+  projectSaveBeforeOperations: string;
+  projectSaveDirtyDocuments: string;
+  projectBusyHint: string;
+  projectScanning: string;
+  projectInvalidManifest: string;
+  projectInspectFailed: string;
+  projectNotDetected: string;
+  projectRegeneratingUuids: string;
+  projectBumpingVersion: string;
+  projectTypeAddon: string;
+  projectTypeMap: string;
+  projectTypePack: string;
+  projectTypeUnknown: string;
+  projectUuidTitle: string;
+  projectUuidDescription: string;
+  projectRegenerateUuids: string;
+  projectUuidConfirmTitle: string;
+  projectUuidConfirmDescription: string;
+  projectConfirmRegenerate: string;
+  projectVersionTitle: string;
+  projectVersionDescription: string;
+  projectVersionPart: string;
+  projectPatch: string;
+  projectMinor: string;
+  projectMajor: string;
+  projectBumpVersion: string;
+  manageMod: string;
+  manageModSaveFirst: string;
+  managedModTitle: string;
+  managedModBack: string;
+  managedModConfiguredPath: string;
+  managedModResolvedPath: string;
+  managedModExternalPath: string;
+  managedModVersionPreviewTitle: string;
+  managedModGenerateVersionDiff: string;
+  managedModUuidPreviewTitle: string;
+  managedModGenerateUuidDiff: string;
+  managedModPreviewTitle: string;
+  managedModVersionPreview: string;
+  managedModUuidPreview: string;
+  managedModPreviewFiles: string;
+  managedModViewed: string;
+  managedModUnviewed: string;
+  managedModOpenDiff: string;
+  managedModCancelPreview: string;
+  managedModApproveAll: string;
+  managedModApplyingPreview: string;
+  managedModPreviewActive: string;
+  managedModStaleTitle: string;
+  managedModStaleDescription: string;
+  managedModReviewNewPreview: string;
+  managedModApproveAgain: string;
+  managedModInvalidTarget: string;
+  managedModTargetWarnings: string;
 }
 
 export const i18n: Record<string, I18nText> = {
@@ -411,6 +507,40 @@ export const i18n: Record<string, I18nText> = {
     skinPath: 'Skin Texture File',
     browseSkin: 'Browse Skin PNG',
     currentSkin: 'Current Skin',
+    skinSelect: 'Skin',
+    skinVanillaCatalog: 'Vanilla skins',
+    skinNetease4DCatalog: 'NetEase 4D test skins',
+    skinNetease4DDetail: 'Official 4D test skin',
+    skinVanillaSelect: 'Vanilla skin',
+    skinVanillaSelectPlaceholder: 'Show skin choices',
+    skinUseDefaultSteve: 'Use default Steve',
+    skinCustomReference: 'Custom skins',
+    skinAddCustom: 'Add custom skin',
+    skinAddCustomAction: 'Add PNG path',
+    skinRemoveCustom: 'Remove custom skin',
+    skinNoCustomSkins: 'No custom skins added',
+    skinCustomPathPlaceholder: 'Enter a PNG path',
+    skinCatalogLoading: 'Loading the vanilla skin catalog…',
+    skinCatalogGameNotFound: 'The selected game executable could not be found.',
+    skinCatalogNotFound: 'The vanilla skin catalog was not found in this game installation.',
+    skinCatalogInvalid: 'The vanilla skin catalog is invalid or could not be read.',
+    skinCatalogEmpty: 'The vanilla skin catalog does not contain any usable skins.',
+    skinSource: 'Source',
+    skinSourceDefault: 'Vanilla · Steve (default)',
+    skinSourceVanilla: 'Vanilla',
+    skinSourceNetease4D: 'NetEase 4D',
+    skinSourceCustom: 'Custom reference',
+    skinSourceLegacy: 'Legacy vanilla path',
+    skinLegacyUnmatched: 'This legacy vanilla path no longer matches the installed catalog. It is preserved as a custom reference; choose a vanilla skin to update it.',
+    skinPreviewLoading: 'Loading skin preview…',
+    skinPreviewEmpty: 'No 2D preview is available.',
+    skinPreviewNotFound: 'The referenced skin file was not found.',
+    skinPreviewNotPng: 'The referenced skin must be a PNG file.',
+    skinPreviewTooLarge: 'The referenced skin PNG is too large to preview (maximum 8 MiB).',
+    skinPreviewUnreadable: 'The referenced skin PNG could not be read.',
+    skinPreviewAlt: '2D skin preview',
+    skinClassicModel: 'Classic model',
+    skinSlimModel: 'Slim model',
     userSettings: 'User Settings',
     userName: 'User Name',
     windowStyle: 'Window Style',
@@ -667,6 +797,68 @@ export const i18n: Record<string, I18nText> = {
     nativeProfilerReveal: 'Show saved capture in folder',
     nativeProfilerSaved: 'Capture saved',
     nativeProfilerTruncated: 'Largest zones shown',
+    projectRefresh: 'Refresh project scan',
+    projectSummary: 'Project summary',
+    projectCurrentWorkspace: 'Current workspace',
+    projectVersionUnknown: 'Version unknown',
+    projectBehaviorPacks: 'Behavior packs',
+    projectResourcePacks: 'Resource packs',
+    projectScanIssues: 'Project scan issues',
+    projectNoWorkspace: 'Open a workspace folder to use project operations.',
+    projectSaveBeforeOperations: 'Save the configuration before running a project operation.',
+    projectSaveDirtyDocuments: 'Save every unsaved file in the workspace before running a project operation.',
+    projectBusyHint: 'Another project operation is still running.',
+    projectScanning: 'Scanning the current project...',
+    projectInvalidManifest: 'Fix the manifest problems shown above, then refresh the project scan.',
+    projectInspectFailed: 'The project could not be inspected. Check the project files and refresh.',
+    projectNotDetected: 'No supported add-on or map project was found in this workspace.',
+    projectRegeneratingUuids: 'Regenerating project UUIDs...',
+    projectBumpingVersion: 'Updating project versions...',
+    projectTypeAddon: 'Add-on',
+    projectTypeMap: 'Map',
+    projectTypePack: 'Single pack',
+    projectTypeUnknown: 'Project',
+    projectUuidTitle: 'Project UUIDs',
+    projectUuidDescription: 'Generate new UUIDs and update internal package references.',
+    projectRegenerateUuids: 'Regenerate UUIDs',
+    projectUuidConfirmTitle: 'Regenerate every project UUID?',
+    projectUuidConfirmDescription: 'This changes manifest and world package references. The operation cannot be undone automatically.',
+    projectConfirmRegenerate: 'Regenerate',
+    projectVersionTitle: 'Project version',
+    projectVersionDescription: 'Increase all linked package versions together.',
+    projectVersionPart: 'Version part',
+    projectPatch: 'Patch',
+    projectMinor: 'Minor',
+    projectMajor: 'Major',
+    projectBumpVersion: 'Increase version',
+    manageMod: 'Manage mod',
+    manageModSaveFirst: 'Save the configuration before managing this mod',
+    managedModTitle: 'Mod management',
+    managedModBack: 'Back to settings',
+    managedModConfiguredPath: 'Configured path',
+    managedModResolvedPath: 'Resolved path',
+    managedModExternalPath: 'Outside workspace',
+    managedModVersionPreviewTitle: 'Version number',
+    managedModGenerateVersionDiff: 'Bump version',
+    managedModUuidPreviewTitle: 'UUID',
+    managedModGenerateUuidDiff: 'Random UUID',
+    managedModPreviewTitle: 'Quick changes',
+    managedModVersionPreview: 'Version changes',
+    managedModUuidPreview: 'UUID changes',
+    managedModPreviewFiles: 'Changed files',
+    managedModViewed: 'Viewed',
+    managedModUnviewed: 'Not viewed',
+    managedModOpenDiff: 'Open native diff',
+    managedModCancelPreview: 'Cancel changes',
+    managedModApproveAll: 'Approve all changes',
+    managedModApplyingPreview: 'Applying the approved changes...',
+    managedModPreviewActive: 'Finish or cancel the current preview before starting another operation.',
+    managedModStaleTitle: 'The preview changed',
+    managedModStaleDescription: 'Files changed after approval. A fresh preview was generated; review it and approve the new diff again.',
+    managedModReviewNewPreview: 'Review new diff',
+    managedModApproveAgain: 'Approve new preview',
+    managedModInvalidTarget: 'This mod directory could not be inspected. Check its path and manifests, then refresh.',
+    managedModTargetWarnings: 'Mod warnings',
 
   },
   zh: {
@@ -746,6 +938,40 @@ export const i18n: Record<string, I18nText> = {
     skinPath: '皮肤贴图文件',
     browseSkin: '选择皮肤 PNG 文件',
     currentSkin: '当前皮肤',
+    skinSelect: '皮肤选择',
+    skinVanillaCatalog: '原版皮肤目录',
+    skinNetease4DCatalog: '网易 4D 测试皮肤',
+    skinNetease4DDetail: '官方 4D 测试皮肤',
+    skinVanillaSelect: '原版皮肤',
+    skinVanillaSelectPlaceholder: '展开皮肤选项',
+    skinUseDefaultSteve: '使用默认 Steve',
+    skinCustomReference: '自定义皮肤',
+    skinAddCustom: '添加自定义皮肤',
+    skinAddCustomAction: '添加 PNG 路径',
+    skinRemoveCustom: '移除自定义皮肤',
+    skinNoCustomSkins: '尚未添加自定义皮肤',
+    skinCustomPathPlaceholder: '输入 PNG 路径',
+    skinCatalogLoading: '正在加载原版皮肤目录…',
+    skinCatalogGameNotFound: '找不到所选游戏可执行文件。',
+    skinCatalogNotFound: '此游戏安装目录中没有原版皮肤目录。',
+    skinCatalogInvalid: '原版皮肤目录格式无效或无法读取。',
+    skinCatalogEmpty: '原版皮肤目录中没有可用皮肤。',
+    skinSource: '来源',
+    skinSourceDefault: '原版 · Steve（默认）',
+    skinSourceVanilla: '原版皮肤',
+    skinSourceNetease4D: '网易 4D',
+    skinSourceCustom: '自定义引用',
+    skinSourceLegacy: '旧版原版路径',
+    skinLegacyUnmatched: '此旧版原版路径已无法匹配当前目录，现已按自定义引用保留；请选择一款原版皮肤来更新它。',
+    skinPreviewLoading: '正在加载皮肤预览…',
+    skinPreviewEmpty: '暂无可用的二维预览。',
+    skinPreviewNotFound: '找不到所引用的皮肤文件。',
+    skinPreviewNotPng: '所引用的皮肤必须是 PNG 文件。',
+    skinPreviewTooLarge: '所引用的皮肤 PNG 过大，无法预览（最大 8 MiB）。',
+    skinPreviewUnreadable: '无法读取所引用的皮肤 PNG。',
+    skinPreviewAlt: '皮肤二维预览',
+    skinClassicModel: '经典模型',
+    skinSlimModel: '纤细模型',
     userSettings: '用户设置',
     userName: '用户名',
     windowStyle: '窗口样式',
@@ -1002,5 +1228,67 @@ export const i18n: Record<string, I18nText> = {
     nativeProfilerReveal: '在文件夹中显示采样',
     nativeProfilerSaved: '采样已保存',
     nativeProfilerTruncated: '仅显示耗时最高的区间',
+    projectRefresh: '刷新项目扫描',
+    projectSummary: '项目摘要',
+    projectCurrentWorkspace: '当前工作区',
+    projectVersionUnknown: '版本未知',
+    projectBehaviorPacks: '行为包',
+    projectResourcePacks: '资源包',
+    projectScanIssues: '项目扫描问题',
+    projectNoWorkspace: '请先打开一个工作区文件夹，再使用项目操作。',
+    projectSaveBeforeOperations: '请先保存配置，再执行项目操作。',
+    projectSaveDirtyDocuments: '请先保存工作区内所有未保存的文件，再执行项目操作。',
+    projectBusyHint: '另一个项目操作仍在执行，请稍候。',
+    projectScanning: '正在扫描当前项目…',
+    projectInvalidManifest: '请修复上方列出的清单问题，然后刷新项目扫描。',
+    projectInspectFailed: '无法检查项目，请确认项目文件后重新刷新。',
+    projectNotDetected: '当前工作区内未找到支持的 Add-on 或玩法地图项目。',
+    projectRegeneratingUuids: '正在刷新项目 UUID…',
+    projectBumpingVersion: '正在提升项目版本…',
+    projectTypeAddon: 'Add-on',
+    projectTypeMap: '玩法地图',
+    projectTypePack: '单个包',
+    projectTypeUnknown: '项目',
+    projectUuidTitle: '项目 UUID',
+    projectUuidDescription: '生成全新 UUID，并同步项目内部的包引用。',
+    projectRegenerateUuids: '刷新 UUID',
+    projectUuidConfirmTitle: '确定刷新项目中的全部 UUID？',
+    projectUuidConfirmDescription: '这会修改清单和地图包引用，操作完成后无法自动撤销。',
+    projectConfirmRegenerate: '确认刷新',
+    projectVersionTitle: '项目版本',
+    projectVersionDescription: '同时提升全部关联包及引用的版本。',
+    projectVersionPart: '版本级别',
+    projectPatch: '修订版（Patch）',
+    projectMinor: '次版本（Minor）',
+    projectMajor: '主版本（Major）',
+    projectBumpVersion: '提升版本',
+    manageMod: '管理 Mod',
+    manageModSaveFirst: '请先保存配置，再管理此 Mod',
+    managedModTitle: 'Mod 管理',
+    managedModBack: '返回设置',
+    managedModConfiguredPath: '配置路径',
+    managedModResolvedPath: '解析路径',
+    managedModExternalPath: '工作区外部目录',
+    managedModVersionPreviewTitle: '版本号',
+    managedModGenerateVersionDiff: '提升版本',
+    managedModUuidPreviewTitle: 'UUID',
+    managedModGenerateUuidDiff: '随机 UUID',
+    managedModPreviewTitle: '快速更改',
+    managedModVersionPreview: '版本变更',
+    managedModUuidPreview: 'UUID 变更',
+    managedModPreviewFiles: '变更文件',
+    managedModViewed: '已查看',
+    managedModUnviewed: '未查看',
+    managedModOpenDiff: '打开原生 Diff',
+    managedModCancelPreview: '取消变更',
+    managedModApproveAll: '整体确认变更',
+    managedModApplyingPreview: '正在应用已确认的变更…',
+    managedModPreviewActive: '请先确认或取消当前变更，再执行其他操作。',
+    managedModStaleTitle: '预览内容已变化',
+    managedModStaleDescription: '批准后文件又发生了变化，系统已生成全新预览；请重新检查并再次批准。',
+    managedModReviewNewPreview: '检查新 Diff',
+    managedModApproveAgain: '批准新预览',
+    managedModInvalidTarget: '无法检查此 Mod 目录，请确认路径和清单后刷新。',
+    managedModTargetWarnings: 'Mod 警告',
   },
 };
