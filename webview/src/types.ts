@@ -68,6 +68,102 @@ export interface McdevData {
   };
 }
 
+export interface VanillaSkin {
+  id: string;
+  name: string;
+  texture: string;
+  path: string;
+  slim: boolean;
+  previewUri: string;
+  kind: 'vanilla' | 'netease4d';
+}
+
+export interface CustomSkin {
+  path: string;
+  slim: boolean;
+}
+
+export type VanillaSkinCatalogErrorCode =
+  | 'game_not_found'
+  | 'catalog_not_found'
+  | 'catalog_invalid'
+  | 'no_skins';
+
+export type SkinPreviewErrorCode =
+  | 'skin_not_found'
+  | 'skin_not_png'
+  | 'skin_too_large'
+  | 'skin_unreadable';
+
+export interface VanillaSkinCatalogState {
+  status: 'idle' | 'loading' | 'ready' | 'error';
+  skins: VanillaSkin[];
+  resolvedGameExecutablePath?: string;
+  errorCode?: VanillaSkinCatalogErrorCode;
+}
+
+export interface SkinPreviewState {
+  status: 'idle' | 'loading' | 'ready' | 'error';
+  previewUri?: string;
+  errorCode?: SkinPreviewErrorCode;
+}
+
+export type ProjectKind = 'addon' | 'map' | 'pack' | 'unknown';
+export type VersionPart = 'patch' | 'minor' | 'major';
+export type ManagedModStatus = 'idle' | 'loading' | 'ready' | 'busy' | 'unavailable' | 'error';
+export type ManagedModOperation =
+  | 'inspect'
+  | 'bump-version'
+  | 'regenerate-uuids'
+  | 'apply-preview';
+
+export interface ProjectSummary {
+  name?: string;
+  kind: ProjectKind;
+  behaviorPackCount: number;
+  resourcePackCount: number;
+  version?: string | number[];
+  issues: string[];
+  warnings: string[];
+}
+
+export interface ManagedModTarget {
+  label: string;
+  configuredPath: string;
+  resolvedPath: string;
+  external: boolean;
+}
+
+export interface ManagedModPreviewFile {
+  index: number;
+  path: string;
+  viewed: boolean;
+}
+
+export interface ManagedModPreview {
+  id: string;
+  operation: 'bump-version' | 'regenerate-uuids';
+  versionPart?: VersionPart;
+  files: ManagedModPreviewFile[];
+  viewedCount: number;
+  unviewedCount: number;
+}
+
+export interface ManagedModState {
+  status: ManagedModStatus;
+  hasWorkspace: boolean;
+  busy: boolean;
+  operation?: ManagedModOperation;
+  managedIndex?: number;
+  target?: ManagedModTarget;
+  project?: ProjectSummary;
+  preview?: ManagedModPreview;
+  message?: string;
+  errorCode?: string;
+  hasUnsavedDocuments?: boolean;
+  unsavedDocumentPaths?: string[];
+}
+
 export interface HostBridgeMethodDescriptor {
   name: string;
   modes: string[];

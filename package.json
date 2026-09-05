@@ -342,10 +342,11 @@
         "native:build": "cmake --build native/tracy-bridge/build/x64-msvc-release",
         "native:test": "ctest --test-dir native/tracy-bridge/build/x64-msvc-release --output-on-failure",
         "native:install": "cmake --install native/tracy-bridge/build/x64-msvc-release",
-        "test:host-bridge": "npm run compile && node --test out/hostBridge/protocol.test.js out/hostBridge/uiDebugger.test.js out/hostBridge/latestOperationQueue.test.js out/hostBridge/pythonProfiler.test.js out/hostBridge/pythonProfilerReport.test.js out/hostBridge/pythonMemoryProfiler.test.js out/hostBridge/pythonMemoryProfilerReport.test.js out/hostBridge/nativeProfilerPortDiscovery.test.js out/hostBridge/nativeProfilerCapture.test.js out/hostBridge/nativeProfilerReport.test.js out/utils/mcdevDirectory.test.js",
+        "test:host-bridge": "npm run compile && node --test out/activationGate.test.js out/hostBridge/protocol.test.js out/hostBridge/uiDebugger.test.js out/hostBridge/latestOperationQueue.test.js out/hostBridge/pythonProfiler.test.js out/hostBridge/pythonProfilerReport.test.js out/hostBridge/pythonMemoryProfiler.test.js out/hostBridge/pythonMemoryProfilerReport.test.js out/hostBridge/nativeProfilerPortDiscovery.test.js out/hostBridge/nativeProfilerCapture.test.js out/hostBridge/nativeProfilerReport.test.js out/projectOperations/documentGate.test.js out/projectOperations/previewDocuments.test.js out/projectOperations/previewStore.test.js out/projectOperations/service.test.js out/projectOperations/fileTransaction.test.js out/projectOperations/targetResolver.test.js out/projectOperations/webviewProtocol.test.js out/skins/customSkinLibrary.test.js out/skins/vanillaSkins.test.js out/utils/mcdevDirectory.test.js",
         "lint": "eslint src --ext ts"
     },
     "dependencies": {
+        "fflate": "^0.8.3",
         "jsonc-parser": "^3.2.0"
     },
     "devDependencies": {

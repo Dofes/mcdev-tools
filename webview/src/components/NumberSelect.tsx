@@ -1,23 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 
-interface NumberSelectOption {
-  value: number;
+type SelectValue = string | number;
+
+interface NumberSelectOption<T extends SelectValue> {
+  value: T;
   label: string;
 }
 
-interface Props {
+interface Props<T extends SelectValue> {
   id: string;
-  value: number;
-  options: NumberSelectOption[];
-  onChange: (value: number) => void;
+  value: T;
+  options: NumberSelectOption<T>[];
+  disabled?: boolean;
+  title?: string;
+  onChange: (value: T) => void;
 }
 
-export const NumberSelect: React.FC<Props> = ({
+export const NumberSelect = <T extends SelectValue,>({
   id,
   value,
   options,
+  disabled = false,
+  title,
   onChange,
-}) => {
+}: Props<T>) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -47,6 +53,10 @@ export const NumberSelect: React.FC<Props> = ({
         ?.scrollIntoView({ block: 'nearest' });
     });
   }, [id, open, selectedIndex]);
+
+  useEffect(() => {
+    if (disabled) setOpen(false);
+  }, [disabled]);
 
   const selectOption = (index: number) => {
     onChange(options[index].value);
@@ -113,6 +123,8 @@ export const NumberSelect: React.FC<Props> = ({
         aria-controls={`${id}-listbox`}
         aria-haspopup="listbox"
         aria-activedescendant={open ? `${id}-option-${activeIndex}` : undefined}
+        disabled={disabled}
+        title={title}
         onClick={() => {
           setActiveIndex(selectedIndex);
           setOpen((current) => !current);
