@@ -22,7 +22,7 @@ import {
     generateDebugConfiguration,
     getDebugConfigFromSettings
 } from './index';
-import { saveSession, getLastSession, clearSession } from './storage';
+import { saveSession, getLastSession, removePersistedSession, clearSession } from './storage';
 import { isModpcRunning } from './processDetector';
 
 /**
@@ -55,11 +55,12 @@ async function isDebugPortActive(host: string, port: number): Promise<boolean> {
 /**
  * 尝试重新附加到已存在的会话
  * 1. 检查内存中的活动会话
- * 2. 检查持久化存储的上次会话
+ * 2. 检查持久化存储里这个工作区的上次会话
  * 3. 验证端口是否仍然活跃
  */
 async function tryReattachExistingSession(
-    ptvsdConfig: PtvsdDebugConfig
+    ptvsdConfig: PtvsdDebugConfig,
+    workspacePath: string
 ): Promise<vscode.DebugConfiguration | undefined> {
     // 首先检查是否有 Minecraft 进程在运行
     const mcRunning = await isModpcRunning();
@@ -84,7 +85,7 @@ async function tryReattachExistingSession(
     }
 
     // 检查持久化存储的上次会话
-    const lastSession = getLastSession();
+    const lastSession = getLastSession(workspacePath);
     if (lastSession) {
         const isActive = await isDebugPortActive(lastSession.ip, lastSession.port);
         if (isActive) {
@@ -108,7 +109,7 @@ async function tryReattachExistingSession(
             return generateDebugConfiguration(tempSession, ptvsdConfig.justMyCode, ptvsdConfig.debugOptions);
         } else {
             // 端口不活跃，清理
-            await clearSession();
+            await removePersistedSession(lastSession.port);
         }
     }
 
@@ -193,7 +194,7 @@ export async function launchPtvsdDebugSession(
     const mcdkPath = getMcdkPath(extensionPath, launchConfig.mcdkPath);
 
     // 检查是否有活动会话可以重新附加
-    const existingSession = await tryReattachExistingSession(ptvsdConfig);
+    const existingSession = await tryReattachExistingSession(ptvsdConfig, workspaceFolder.uri.fsPath);
     if (existingSession) {
         return existingSession;
     }
