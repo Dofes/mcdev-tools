@@ -13,6 +13,7 @@ node_modules/**
 !node_modules/@vscode/**
 bin/**
 !bin/native/macos/**
+!bin/native/koffi-LICENSE.txt
 webview/**
 !out/webview/**
 docs/**

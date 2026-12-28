@@ -35,7 +35,34 @@ export function parseNetstatTracyListeners(output: string): NativeProfilerEndpoi
     return [...endpoints.values()].sort((left, right) => left.port - right.port || left.pid - right.pid);
 }
 
+export function parseLsofTracyListeners(output: string): NativeProfilerEndpoint[] {
+    const endpoints: NativeProfilerEndpoint[] = [];
+    let pid = 0;
+    for (const line of output.split('\n')) {
+        const port = endpointPort(line);
+        if (line.startsWith('p')) {
+            pid = Number(line.slice(1));
+        } else if (port !== undefined) {
+            endpoints.push({ pid, port });
+        }
+    }
+    return endpoints;
+}
+
+function discoverTracyListenersViaLsof(): Promise<NativeProfilerEndpoint[]> {
+    const ports = `-iTCP:${TRACY_PORT_START}-${TRACY_PORT_END}`;
+    return new Promise(resolve => {
+        // lsof exits with 1 when nothing listens on these ports.
+        execFile('/usr/sbin/lsof', ['-nP', ports, '-sTCP:LISTEN', '-Fpn'], (_error, stdout) => {
+            resolve(parseLsofTracyListeners(stdout));
+        });
+    });
+}
+
 export function discoverTracyListeners(): Promise<NativeProfilerEndpoint[]> {
+    if (process.platform === 'darwin') {
+        return discoverTracyListenersViaLsof();
+    }
     if (process.platform !== 'win32') {
         return Promise.resolve([]);
     }
