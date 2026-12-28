@@ -763,7 +763,7 @@ export class GameDebuggerPanel implements vscode.Disposable {
     <link href="${codiconsUri}" rel="stylesheet" />
     <link href="${styleUri}" rel="stylesheet" />
 </head>
-<body data-view="game-debugger">
+<body data-view="game-debugger" data-platform="${process.platform}">
     <div id="root"></div>
     <script nonce="${nonce}" type="module" src="${scriptUri}"></script>
 </body>
