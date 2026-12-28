@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { I18nText } from '../i18n';
+import { isMac } from '../platform';
 import { vscode } from '../vscode';
+
+const GAME_DOWNLOAD_URL = 'https://mcdev.webapp.163.com/#/square';
 
 interface Props {
   t: I18nText;
@@ -57,7 +60,8 @@ export const LauncherSettings: React.FC<Props> = ({
   }, []);
 
   const requestDiscoveredPaths = () => {
-    if (!discoverySupported || discoveryRequested.current) {
+    // macOS 上随时可能导入新版本，每次展开都重新获取
+    if (!discoverySupported || (isMac ? isOpen : discoveryRequested.current)) {
       return;
     }
     discoveryRequested.current = true;
@@ -126,7 +130,7 @@ export const LauncherSettings: React.FC<Props> = ({
       </div>
 
       <div className="control-group">
-        <label htmlFor="game_executable_path">{t.launcherPath}</label>
+        <label htmlFor="game_executable_path">{isMac ? t.launcherVersion : t.launcherPath}</label>
         <div className="input-row">
           <div className={`game-path-picker${isOpen ? ' open' : ''}`} ref={pickerRef}>
             <input
@@ -141,7 +145,7 @@ export const LauncherSettings: React.FC<Props> = ({
               onChange={(event) => onGameExecutablePathChange(event.target.value)}
               onFocus={openPicker}
               onKeyDown={handleKeyDown}
-              placeholder={t.launcherPathPlaceholder}
+              placeholder={isMac ? t.launcherVersionPlaceholder : t.launcherPathPlaceholder}
             />
             {discoverySupported && (
               <button
@@ -200,7 +204,9 @@ export const LauncherSettings: React.FC<Props> = ({
                             <span className="game-path-latest-badge">{t.launcherLatest}</span>
                           )}
                         </span>
-                        <span className="game-path-option-path">{getGameExecutableName(candidate)}</span>
+                        {!isMac && (
+                          <span className="game-path-option-path">{getGameExecutableName(candidate)}</span>
+                        )}
                       </span>
                     </button>
                   );
@@ -217,6 +223,18 @@ export const LauncherSettings: React.FC<Props> = ({
             <span className="codicon codicon-folder-opened"></span>
           </button>
         </div>
+        {isMac && (
+          <div className="game-import-hint">
+            {t.launcherImportHint}{' '}
+            <button
+              type="button"
+              className="review-source-link"
+              onClick={() => vscode.postMessage({ type: 'openExternal', url: GAME_DOWNLOAD_URL })}
+            >
+              {t.launcherDownload}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

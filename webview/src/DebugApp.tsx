@@ -7,6 +7,7 @@ import { PythonProfilerTool } from './components/debugger/PythonProfilerTool';
 import { PythonMemoryProfilerTool } from './components/debugger/PythonMemoryProfilerTool';
 import { NativeProfilerTool } from './components/debugger/NativeProfilerTool';
 import { I18nText, i18n } from './i18n';
+import { isMac } from './platform';
 import { HostBridgeSessionSummary, HostBridgeSnapshot } from './types';
 import { vscode } from './vscode';
 import './DebugApp.css';
@@ -23,7 +24,7 @@ interface DebugToolDefinition {
   render(context: DebugToolContext): ReactNode;
 }
 
-const DEBUG_TOOLS: DebugToolDefinition[] = [
+const ALL_DEBUG_TOOLS: DebugToolDefinition[] = [
   {
     id: 'code-execution',
     icon: 'codicon-code',
@@ -61,6 +62,9 @@ const DEBUG_TOOLS: DebugToolDefinition[] = [
     render: ({ session, t }) => <NativeProfilerTool session={session} t={t} />,
   },
 ];
+
+// macOS 的游戏引擎不带 Python 性能分析所需的 yappi
+const DEBUG_TOOLS = ALL_DEBUG_TOOLS.filter(tool => !isMac || tool.id !== 'python-profiler');
 
 const EMPTY_SNAPSHOT: HostBridgeSnapshot = { status: 'idle', sessions: [] };
 

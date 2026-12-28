@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 import { I18nText } from '../i18n';
 import { useDefaultValues } from '../hooks/useDefaultValues';
+import { isMac } from '../platform';
 import { vscode } from '../vscode';
 
 interface McdevData {
@@ -133,8 +134,8 @@ export const GameOptions: FC<Props> = ({
 
         </div>
 
-        <fieldset className="log-protocol-field">
-          <legend>{t.logProtocol}</legend>
+        <fieldset className="log-protocol-field" disabled={isMac}>
+          <legend>{t.logProtocol}{isMac && ` (${t.windowsOnly})`}</legend>
           <div className="log-protocol-segments">
             <label className="log-protocol-option">
               <input

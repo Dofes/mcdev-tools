@@ -8,15 +8,16 @@
 
 - **官方调试器支持**：通过官方调试器接口进行 Python 调试，启动并自动管理调试会话
 - 支持多客户端调试，自动分配可用端口
-- 一键启动 `mcdk.exe` 启动游戏开发测试
+- 一键启动 `mcdk` 启动游戏开发测试
 - 侧边栏可视化配置面板（皮肤编辑、昼夜更替、窗口样式等）
+- 集成终端中可直接运行 `mcdk` 命令行
 
 ## 游戏启动测试
 
 1. 按 `Ctrl+F5` 自动启动**ModPC**并不带调试器附加的开发测试
 2. 插件会自动：
    - 搜索系统环境中的**ModPC**包
-   - 启动 `mcdk.exe` 进行开发测试
+   - 启动 `mcdk` 进行开发测试
 
 ## 调试器使用方法
 
@@ -62,6 +63,17 @@
 }
 ```
 
+## macOS（Apple 芯片）
+
+用法与 Windows 相同，游戏使用网易官方的**手机版测试工具**：
+
+1. 在[官方页面](https://mcdev.webapp.163.com/#/square)的「手机版测试工具下载」获取 APK
+2. 首次启动游戏时按提示选择该 APK 导入，只需导入一次
+3. 默认使用已导入的最新版本，可在侧边栏的「启动器设置」中切换（对应 `.mcdev.json` 的 `macos_game_version`）
+4. 不同工程的游戏可以同时开，互不影响；同一工程的游戏开着时再启动，会询问是联机还是单独再开一个
+
+以下功能仅支持 Windows：注入调试（mcdbg）、代码诊断、日志流策略、游戏调试中的 Python 性能分析。
+
 ## 配置项
 
 在 VS Code 设置中可以配置以下选项：
@@ -71,7 +83,7 @@
 | 配置项                  | 默认值 | 说明                                           |
 | ----------------------- | ------ | ---------------------------------------------- |
 | `mcdev-tools.timeout`   | 60000  | 等待调试器就绪的超时时间（毫秒）               |
-| `mcdev-tools.mcdkPath`  | (内置) | mcdk.exe 路径（留空使用插件内置）              |
+| `mcdev-tools.mcdkPath`  | (内置) | mcdk 路径（留空使用插件内置）                  |
 | `mcdev-tools.enable`    | false  | 强制启用插件（默认 false 自动扫描 Addon 结构） |
 
 ### 官方调试器（ptvsd）配置
@@ -90,7 +102,7 @@
 ## 前置要求
 
 - 安装 [Python](https://marketplace.visualstudio.com/items?itemName=ms-python.python) 扩展
-- mcdk.exe（插件内置或从 [mcdk](https://github.com/GitHub-Zero123/MCDevTool) 获取）
+- mcdk（插件内置或从 [mcdk](https://github.com/GitHub-Zero123/MCDevTool) 获取）
 - mcdbg.exe（注入模式需要，插件内置或从 [mcpdb](https://github.com/Dofes/mcpdb) 获取）
 
 

@@ -661,6 +661,11 @@ body.vscode-high-contrast .control-group input[type="number"] {
   line-height: 1.35;
 }
 
+.log-protocol-field:disabled .log-protocol-segments {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 .log-protocol-segments {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2877,6 +2882,13 @@ button.mod-review-status:disabled {
 
 .game-path-menu-state .codicon {
   font-size: 14px;
+}
+
+.game-import-hint {
+  margin-top: 6px;
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+  line-height: 1.55;
 }
 
 .input-row .clear-btn {

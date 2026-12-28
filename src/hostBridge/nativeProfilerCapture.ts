@@ -64,8 +64,8 @@ export class NativeProfilerCapture {
     }
 
     public static async start(options: NativeProfilerCaptureOptions): Promise<NativeProfilerCapture> {
-        if (process.platform !== 'win32' || process.arch !== 'x64') {
-            throw new Error('Native Tracy profiling currently supports Windows x64 only');
+        if (!['win32-x64', 'darwin-arm64'].includes(`${process.platform}-${process.arch}`)) {
+            throw new Error('Native Tracy profiling currently supports Windows x64 and Apple Silicon only');
         }
         const libraryPath = resolveTracyBridge(options.extensionRoot);
         await fs.access(libraryPath);
@@ -181,14 +181,10 @@ export class NativeProfilerCapture {
 }
 
 export function resolveTracyBridge(extensionRoot: string): string {
-    return path.join(
-        extensionRoot,
-        'bin',
-        'native',
-        'windows',
-        'x64',
-        'mcdev-tracy-bridge.dll'
-    );
+    const bridge = process.platform === 'darwin'
+        ? ['macos', 'arm64', 'libmcdev-tracy-bridge.dylib']
+        : ['windows', 'x64', 'mcdev-tracy-bridge.dll'];
+    return path.join(extensionRoot, 'bin', 'native', ...bridge);
 }
 
 export async function shutdownAllNativeProfilerCaptures(extensionRoot: string): Promise<void> {

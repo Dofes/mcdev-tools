@@ -56,6 +56,7 @@ export interface I18nText {
   logProtocolSaf: string;
   logProtocolDefaultTooltip: string;
   logProtocolSafTooltip: string;
+  windowsOnly: string;
   gameRules: string;
   gameOptions: string;
   resetWorld: string;
@@ -117,6 +118,10 @@ export interface I18nText {
   launcherShowDetectedPaths: string;
   launcherNoDetectedPaths: string;
   launcherLatest: string;
+  launcherVersion: string;
+  launcherVersionPlaceholder: string;
+  launcherImportHint: string;
+  launcherDownload: string;
   mcpServerConfig: string;
   mcpServerDescription: string;
   mcpServerEnabled: string;
@@ -392,6 +397,7 @@ export const i18n: Record<string, I18nText> = {
     logProtocolSaf: 'SAF',
     logProtocolDefaultTooltip: 'The default log handling method collects Python logs by replacing the standard output stream.',
     logProtocolSafTooltip: 'The official built-in standard protocol covers Python and more. It is more complete, but may have protocol compatibility issues.',
+    windowsOnly: 'Windows only',
     gameRules: 'Game Rules',
     gameOptions: 'Game Options',
     resetWorld: 'Reset World',
@@ -453,6 +459,10 @@ export const i18n: Record<string, I18nText> = {
     launcherShowDetectedPaths: 'Show detected games',
     launcherNoDetectedPaths: 'No game installations detected',
     launcherLatest: 'Latest',
+    launcherVersion: 'Game Version',
+    launcherVersionPlaceholder: 'Latest imported version (default)',
+    launcherImportHint: 'Import the mobile test client APK with the button on the right.',
+    launcherDownload: 'Download',
     mcpServerConfig: 'MCP Server',
     mcpServerDescription: 'Provides log query, code execution, screen capture, automation and other MCP capabilities.',
     mcpServerEnabled: 'Enable MCP Server',
@@ -727,6 +737,7 @@ export const i18n: Record<string, I18nText> = {
     logProtocolSaf: 'SAF',
     logProtocolDefaultTooltip: '默认的日志处理方案，通过改写标准输出流采取Python日志。',
     logProtocolSafTooltip: '官方内置标准的协议，包括但不限于Python部分，更为丰富，但存在协议兼容性。',
+    windowsOnly: '仅 Windows',
     gameRules: '游戏规则',
     gameOptions: '游戏选项',
     resetWorld: '重置世界',
@@ -788,6 +799,10 @@ export const i18n: Record<string, I18nText> = {
     launcherShowDetectedPaths: '显示已检测到的游戏',
     launcherNoDetectedPaths: '未发现游戏安装',
     launcherLatest: '最新',
+    launcherVersion: '游戏版本',
+    launcherVersionPlaceholder: '自动使用最新版本（默认）',
+    launcherImportHint: '点右侧按钮导入手机版测试工具 APK。',
+    launcherDownload: '前往下载',
     mcpServerConfig: 'MCP 服务器',
     mcpServerDescription: '该 MCP 提供日志查询、代码执行、画面捕获、自动化操作等能力。',
     mcpServerEnabled: '启用 MCP 服务器',

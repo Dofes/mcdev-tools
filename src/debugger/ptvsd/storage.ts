@@ -53,10 +53,10 @@ export function getAllPersistedSessions(): PersistedSession[] {
 }
 
 /**
- * 获取最近保存的会话信息
+ * 获取一个工作区最近保存的会话信息
  */
-export function getLastSession(): PersistedSession | undefined {
-    const sessions = getAllPersistedSessions();
+export function getLastSession(workspacePath: string): PersistedSession | undefined {
+    const sessions = getAllPersistedSessions().filter(s => s.workspacePath === workspacePath);
     if (sessions.length === 0) {
         return undefined;
     }

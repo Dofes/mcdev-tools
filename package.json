@@ -49,7 +49,7 @@
             },
             {
                 "command": "mcdev-tools.runGame",
-                "title": "MC Dev Tools: 运行游戏 (mcdk.exe)",
+                "title": "MC Dev Tools: 运行游戏 (mcdk)",
                 "icon": "$(play)"
             },
             {
@@ -80,7 +80,7 @@
                             },
                             "mcdkPath": {
                                 "type": "string",
-                                "description": "mcdk.exe 路径（留空使用内置）",
+                                "description": "mcdk 路径（留空使用内置）",
                                 "default": ""
                             },
                             "dapConfig": {
@@ -178,6 +178,7 @@
             {
                 "type": "mcdev-tools-inject",
                 "label": "MC Dev Tools Debug (Inject)",
+                "when": "isWindows",
                 "languages": [
                     "python"
                 ],
@@ -254,7 +255,7 @@
                 "mcdev-tools.mcdkPath": {
                     "type": "string",
                     "default": "",
-                    "description": "可选：mcdk.exe 的路径（留空使用插件内置 bin/native/windows/x64/mcdk.exe 或相对于工作区路径）"
+                    "description": "可选：mcdk 的路径（留空使用插件内置或相对于工作区路径）"
                 },
                 "mcdev-tools.enable": {
                     "type": "boolean",
@@ -342,7 +343,8 @@
         "native:build": "cmake --build native/tracy-bridge/build/x64-msvc-release",
         "native:test": "ctest --test-dir native/tracy-bridge/build/x64-msvc-release --output-on-failure",
         "native:install": "cmake --install native/tracy-bridge/build/x64-msvc-release",
-        "test:host-bridge": "npm run compile && node --test out/hostBridge/protocol.test.js out/hostBridge/uiDebugger.test.js out/hostBridge/latestOperationQueue.test.js out/hostBridge/pythonProfiler.test.js out/hostBridge/pythonProfilerReport.test.js out/hostBridge/pythonMemoryProfiler.test.js out/hostBridge/pythonMemoryProfilerReport.test.js out/hostBridge/nativeProfilerPortDiscovery.test.js out/hostBridge/nativeProfilerCapture.test.js out/hostBridge/nativeProfilerReport.test.js out/debugger/ptvsd/buildIdentity.test.js out/debugger/ptvsd/processDetector.test.js out/utils/mcdevDirectory.test.js",
+        "test:host-bridge": "npm run compile && node --test out/hostBridge/protocol.test.js out/hostBridge/uiDebugger.test.js out/hostBridge/latestOperationQueue.test.js out/hostBridge/pythonProfiler.test.js out/hostBridge/pythonProfilerReport.test.js out/hostBridge/pythonMemoryProfiler.test.js out/hostBridge/pythonMemoryProfilerReport.test.js out/hostBridge/nativeProfilerPortDiscovery.test.js out/hostBridge/nativeProfilerCapture.test.js out/hostBridge/nativeProfilerReport.test.js out/debugger/ptvsd/buildIdentity.test.js out/debugger/ptvsd/processDetector.test.js out/utils/mcdevDirectory.test.js out/native/mcdkCli.test.js",
+        "package:macos": "npx @vscode/vsce package --target darwin-arm64 --ignoreFile .vscodeignore-macos",
         "lint": "eslint src --ext ts"
     },
     "dependencies": {

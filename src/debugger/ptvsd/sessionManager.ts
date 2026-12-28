@@ -216,6 +216,7 @@ export function getDebugConfigFromSettings(
     launchConfig?: vscode.DebugConfiguration
 ): PtvsdDebugConfig {
     const globalConfig = vscode.workspace.getConfiguration('mcdev-tools');
+    const ip = launchConfig?.ptvsd?.ip ?? globalConfig.get<string>('ptvsd.ip', 'localhost');
     
     // 获取 debugOptions
     const debugOptions = {
@@ -231,7 +232,8 @@ export function getDebugConfigFromSettings(
     
     return {
         enabled: launchConfig?.ptvsd?.enabled ?? globalConfig.get<boolean>('ptvsd.enabled', true),
-        ip: launchConfig?.ptvsd?.ip ?? globalConfig.get<string>('ptvsd.ip', 'localhost'),
+        // macOS 上 localhost 可能解析为 ::1，而游戏只监听 IPv4
+        ip: process.platform === 'darwin' && ip === 'localhost' ? '127.0.0.1' : ip,
         preferredPort: launchConfig?.ptvsd?.port ?? globalConfig.get<number>('ptvsd.port', 56788),
         justMyCode: launchConfig?.dapConfig?.justMyCode ?? globalConfig.get<boolean>('ptvsd.justMyCode', false),
         additionalPathMappings: launchConfig?.dapConfig?.pathMappings,

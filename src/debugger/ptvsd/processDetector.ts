@@ -94,6 +94,22 @@ function runPowerShell(script: string): Promise<Array<Record<string, unknown>> |
     });
 }
 
+/** 只匹配 mcdk 自带的运行时，其他工具也可能启动同名进程 */
+const MACOS_GAME_PATTERN = /^ *(\d+) .*\/McdkRuntime\.app\/Contents\/MacOS\/(McdkRuntime) *$/gm;
+
+export function parseMacProcesses(output: string): MinecraftProcess[] {
+    return [...output.matchAll(MACOS_GAME_PATTERN)]
+        .map(([, pid, name]) => ({ pid: Number(pid), name }));
+}
+
+function queryProcessesViaPs(): Promise<MinecraftProcess[]> {
+    return new Promise((resolve) => {
+        cp.execFile('/bin/ps', ['-axww', '-o', 'pid=,comm='], (error, stdout) => {
+            resolve(error ? [] : parseMacProcesses(stdout));
+        });
+    });
+}
+
 const PROCESS_LIST_TTL_MS = 1000;
 
 let lastQuery: { at: number; processes: MinecraftProcess[] } | undefined;
@@ -102,9 +118,11 @@ export async function findMinecraftProcesses(): Promise<MinecraftProcess[]> {
     if (lastQuery && Date.now() - lastQuery.at < PROCESS_LIST_TTL_MS) {
         return lastQuery.processes;
     }
-    const processes = (await queryProcessesViaCim())
-        ?? (await queryProcessesViaGetProcess())
-        ?? [];
+    const processes = process.platform === 'darwin'
+        ? await queryProcessesViaPs()
+        : (await queryProcessesViaCim())
+            ?? (await queryProcessesViaGetProcess())
+            ?? [];
     lastQuery = { at: Date.now(), processes };
     return processes;
 }

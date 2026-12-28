@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MinecraftProcess, ProcessKindCache } from './processDetector';
+import { MinecraftProcess, parseMacProcesses, ProcessKindCache } from './processDetector';
 
 function proc(pid: number, startedAt?: string, path?: string): MinecraftProcess {
     return { pid, name: 'Minecraft.Windows.exe', startedAt, path };
@@ -89,4 +89,19 @@ test('process kind cache does not evict when overwriting an existing pid', () =>
     cache.set(proc(0, 't0-new'), 'player-client');
     assert.equal(cache.size, 32);
     assert.equal(cache.get(proc(0, 't0-new')), 'player-client');
+});
+
+test('macOS process list keeps only games started by mcdk', () => {
+    const output = [
+        '    1 /sbin/launchd',
+        '  910 /Users/a/.vscode/extensions/dofes.mcdev-tools/bin/native/macos/arm64/mcdk',
+        '  911 /Users/a/.vscode/extensions/dofes.mcdev-tools/bin/native/macos/arm64/McdkRuntime.app/Contents/MacOS/McdkRuntime',
+        '12419 /Users/a/my tools/McdkRuntime.app/Contents/MacOS/McdkRuntime',
+        '12420 /Applications/OtherRuntime.app/Contents/MacOS/McdkRuntime'
+    ].join('\n');
+    assert.deepEqual(parseMacProcesses(output), [
+        { pid: 911, name: 'McdkRuntime' },
+        { pid: 12419, name: 'McdkRuntime' }
+    ]);
+    assert.deepEqual(parseMacProcesses(''), []);
 });

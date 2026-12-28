@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { vscode } from '../vscode';
 import { I18nText } from '../i18n';
+import { isMac } from '../platform';
 
 interface ModDir {
   path: string;
@@ -212,16 +213,18 @@ export const ModDirectories: React.FC<Props> = ({ t, modDirs, setModDirs, setHas
             )}
           </span>
         </button>
-        <button
-          type="button"
-          className="btn-link-compact review-entry-button"
-          disabled={modDirs.length === 0 || anyReviewActive}
-          onClick={() => setReviewLauncherOpen((current) => !current)}
-          title={t.codeReview}
-        >
-          <span className={`codicon ${anyReviewActive ? 'codicon-loading' : 'codicon-search-fuzzy'}`}></span>
-          {anyReviewActive ? t.reviewRunning : t.codeReview}
-        </button>
+        {!isMac && (
+          <button
+            type="button"
+            className="btn-link-compact review-entry-button"
+            disabled={modDirs.length === 0 || anyReviewActive}
+            onClick={() => setReviewLauncherOpen((current) => !current)}
+            title={t.codeReview}
+          >
+            <span className={`codicon ${anyReviewActive ? 'codicon-loading' : 'codicon-search-fuzzy'}`}></span>
+            {anyReviewActive ? t.reviewRunning : t.codeReview}
+          </button>
+        )}
       </div>
 
       <div className="collapsible-content">

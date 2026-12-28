@@ -10,9 +10,10 @@
  */
 
 import * as vscode from 'vscode';
-import * as path from 'path';
 import * as net from 'net';
 import { HostBridgeManager, PreparedHostBridgeLaunch } from '../../hostBridge';
+import { ensureGameImported, getMcdkPath } from '../../native/mcdk';
+import { isEditorGameRunning } from '../../native/mcdkCli';
 import {
     PtvsdDebugSession,
     PtvsdDebugConfig,
@@ -22,24 +23,8 @@ import {
     generateDebugConfiguration,
     getDebugConfigFromSettings
 } from './index';
-import { saveSession, getLastSession, clearSession } from './storage';
+import { saveSession, getLastSession, removePersistedSession, clearSession } from './storage';
 import { isModpcRunning } from './processDetector';
-
-/**
- * 获取 mcdk.exe 路径
- */
-export function getMcdkPath(
-    workspaceFolder: vscode.WorkspaceFolder,
-    mcdkPathConfig: string,
-    extensionPath: string
-): string {
-    if (mcdkPathConfig) {
-        return path.isAbsolute(mcdkPathConfig)
-            ? mcdkPathConfig
-            : path.join(workspaceFolder.uri.fsPath, mcdkPathConfig);
-    }
-    return path.join(extensionPath, 'bin', 'native', 'windows', 'x64', 'mcdk.exe');
-}
 
 /**
  * 检查端口是否有调试器在监听
@@ -69,13 +54,37 @@ async function isDebugPortActive(host: string, port: number): Promise<boolean> {
 }
 
 /**
+ * 是否以子进程模式启动，也就是加入正在运行的游戏；用户取消时返回 undefined
+ *
+ * Windows 上有游戏在运行就是。macOS 上只看这个工程自己的游戏，由用户选择联机还是单独再开一个
+ */
+export async function resolveSubprocessMode(
+    mcdkPath: string,
+    workspacePath: string
+): Promise<boolean | undefined> {
+    if (process.platform !== 'darwin') {
+        return isModpcRunning();
+    }
+    // 查询失败时照常启动，由 mcdk 在终端中说明原因
+    if (!await isEditorGameRunning(mcdkPath, workspacePath).catch(() => false)) {
+        return false;
+    }
+    const choice = await vscode.window.showQuickPick([
+        { label: '联机', detail: '加入正在运行的存档，成为另一个客户端', join: true },
+        { label: '单独再开一个', detail: '打开另一个存档，和正在运行的游戏互不影响', join: false }
+    ], { placeHolder: '这个工程已经有游戏在运行' });
+    return choice?.join;
+}
+
+/**
  * 尝试重新附加到已存在的会话
  * 1. 检查内存中的活动会话
- * 2. 检查持久化存储的上次会话
+ * 2. 检查持久化存储里这个工作区的上次会话
  * 3. 验证端口是否仍然活跃
  */
 async function tryReattachExistingSession(
-    ptvsdConfig: PtvsdDebugConfig
+    ptvsdConfig: PtvsdDebugConfig,
+    workspacePath: string
 ): Promise<vscode.DebugConfiguration | undefined> {
     // 首先检查是否有 Minecraft 进程在运行
     const mcRunning = await isModpcRunning();
@@ -100,7 +109,7 @@ async function tryReattachExistingSession(
     }
 
     // 检查持久化存储的上次会话
-    const lastSession = getLastSession();
+    const lastSession = getLastSession(workspacePath);
     if (lastSession) {
         const isActive = await isDebugPortActive(lastSession.ip, lastSession.port);
         if (isActive) {
@@ -124,7 +133,7 @@ async function tryReattachExistingSession(
             return generateDebugConfiguration(tempSession, ptvsdConfig.justMyCode, ptvsdConfig.debugOptions);
         } else {
             // 端口不活跃，清理
-            await clearSession();
+            await removePersistedSession(lastSession.port);
         }
     }
 
@@ -152,19 +161,22 @@ async function waitForDebugPort(
             const socket = new net.Socket();
             socket.setTimeout(1000);
 
-            socket.on('connect', () => {
+            // ptvsd 接手连接后会先发一条消息，等到它再断开。游戏忙着加载时要过几秒才接手，
+            // 排队的位置又只有一个，这时去附加会被 Windows 拒绝
+            socket.on('connect', () => socket.setTimeout(10000));
+
+            socket.on('data', () => {
                 socket.destroy();
                 resolve(true);
             });
 
-            socket.on('error', () => {
-                socket.destroy();
-                resolve(false);
-            });
+            socket.on('error', () => socket.destroy());
+            socket.on('close', () => resolve(false));
 
             socket.on('timeout', () => {
+                const connected = !socket.connecting;
                 socket.destroy();
-                resolve(false);
+                resolve(connected);
             });
 
             socket.connect(port, host);
@@ -206,13 +218,22 @@ export async function launchPtvsdDebugSession(
     // 获取配置
     const globalConfig = vscode.workspace.getConfiguration('mcdev-tools');
     const timeout = launchConfig.timeout ?? globalConfig.get<number>('timeout', 60000);
-    const mcdkPathConfig = launchConfig.mcdkPath ?? globalConfig.get<string>('mcdkPath', '');
-    const mcdkPath = getMcdkPath(workspaceFolder, mcdkPathConfig, extensionPath);
+    const mcdkPath = getMcdkPath(extensionPath, launchConfig.mcdkPath);
 
     // 检查是否有活动会话可以重新附加
-    const existingSession = await tryReattachExistingSession(ptvsdConfig);
+    const existingSession = await tryReattachExistingSession(ptvsdConfig, workspaceFolder.uri.fsPath);
     if (existingSession) {
         return existingSession;
+    }
+
+    if (!await ensureGameImported(mcdkPath)) {
+        return undefined;
+    }
+
+    // 检查是否已有 Minecraft 进程在运行（sub 模式）
+    const mcRunning = await resolveSubprocessMode(mcdkPath, workspaceFolder.uri.fsPath);
+    if (mcRunning === undefined) {
+        return undefined;
     }
 
     // 创建会话（分配端口）
@@ -227,9 +248,6 @@ export async function launchPtvsdDebugSession(
         vscode.window.showErrorMessage(msg);
         return undefined;
     }
-
-    // 检查是否已有 Minecraft 进程在运行（sub 模式）
-    const mcRunning = await isModpcRunning();
 
     // 设置环境变量，MCDK 会读取这些变量来配置 ptvsd
     const env: NodeJS.ProcessEnv = {
@@ -348,11 +366,16 @@ export async function launchNewInstance(
     // 获取配置
     const globalConfig = vscode.workspace.getConfiguration('mcdev-tools');
     const timeout = globalConfig.get<number>('timeout', 60000);
-    const mcdkPathConfig = globalConfig.get<string>('mcdkPath', '');
-    const mcdkPath = getMcdkPath(workspaceFolder, mcdkPathConfig, extensionPath);
+    const mcdkPath = getMcdkPath(extensionPath);
+    if (!await ensureGameImported(mcdkPath)) {
+        return undefined;
+    }
 
     // 检查是否已有 Minecraft 进程在运行（sub 模式）
-    const mcRunning = await isModpcRunning();
+    const mcRunning = await resolveSubprocessMode(mcdkPath, workspaceFolder.uri.fsPath);
+    if (mcRunning === undefined) {
+        return undefined;
+    }
 
     // 创建会话（分配新端口）
     let session: PtvsdDebugSession;

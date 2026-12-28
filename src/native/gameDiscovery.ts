@@ -1,15 +1,22 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { dynamicLibraryManager } from './dynamicLibraryManager';
+import { getMcdkPath } from './mcdk';
+import { listGameVersions } from './mcdkCli';
 
 const MAX_GAME_PATHS = 10_000;
 
 let discoveryPromise: Promise<string[]> | undefined;
 
 export const isGameExecutableDiscoverySupported =
-    process.platform === 'win32' && process.arch === 'x64';
+    process.platform === 'darwin' || (process.platform === 'win32' && process.arch === 'x64');
 
 export function getGameExecutablePaths(extensionPath: string): Promise<string[]> {
+    // macOS 上按版本选择已导入的游戏
+    if (process.platform === 'darwin') {
+        return listGameVersions(getMcdkPath(extensionPath));
+    }
+
     if (!isGameExecutableDiscoverySupported) {
         return Promise.resolve([]);
     }

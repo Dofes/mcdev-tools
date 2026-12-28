@@ -22,6 +22,10 @@ Thumbs.db
 # 打包产物
 *.vsix
 
+# macOS 版 mcdk，打包前放入
+bin/native/macos/arm64/*
+!bin/native/macos/arm64/koffi.node
+
 # TypeScript
 *.tsbuildinfo
 
