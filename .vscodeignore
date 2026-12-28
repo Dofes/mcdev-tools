@@ -2,6 +2,7 @@
 .vscode-test/**
 src/**
 .gitignore
+.vscodeignore-macos
 **/tsconfig.json
 **/*.map
 **/*.ts
@@ -9,7 +10,7 @@ out/**/*.test.js
 node_modules/**
 !node_modules/jsonc-parser/**
 !node_modules/@vscode/**
-!bin/**
+bin/native/macos/**
 webview/**
 !out/webview/**
 docs/**
