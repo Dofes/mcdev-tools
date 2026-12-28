@@ -161,19 +161,22 @@ async function waitForDebugPort(
             const socket = new net.Socket();
             socket.setTimeout(1000);
 
-            socket.on('connect', () => {
+            // ptvsd 接手连接后会先发一条消息，等到它再断开。游戏忙着加载时要过几秒才接手，
+            // 排队的位置又只有一个，这时去附加会被 Windows 拒绝
+            socket.on('connect', () => socket.setTimeout(10000));
+
+            socket.on('data', () => {
                 socket.destroy();
                 resolve(true);
             });
 
-            socket.on('error', () => {
-                socket.destroy();
-                resolve(false);
-            });
+            socket.on('error', () => socket.destroy());
+            socket.on('close', () => resolve(false));
 
             socket.on('timeout', () => {
+                const connected = !socket.connecting;
                 socket.destroy();
-                resolve(false);
+                resolve(connected);
             });
 
             socket.connect(port, host);
