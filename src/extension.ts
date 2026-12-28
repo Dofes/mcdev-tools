@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
+import * as path from 'path';
 import { isMinecraftAddonWorkspace } from './utils';
 import { McDevToolsSidebarProvider } from './sidebar';
 import { dynamicLibraryManager } from './native/dynamicLibraryManager';
@@ -53,6 +54,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         const sidebarDisp = vscode.window.registerWebviewViewProvider('mcdev-tools.sidebar', sidebarProvider);
         context.subscriptions.push(sidebarProvider, sidebarDisp);
         console.log('McDevToolsSidebarProvider 已注册');
+
+        // 让集成终端可以直接运行 mcdk
+        const mcdkDirectory = path.dirname(getMcdkPath(context.extensionPath));
+        context.environmentVariableCollection.prepend('PATH', mcdkDirectory + path.delimiter);
     }
 
     // 注册命令
