@@ -64,6 +64,17 @@ export async function installGame(
     return version;
 }
 
+/**
+ * 工程里有没有从编辑器启动的游戏正在运行
+ */
+export async function isEditorGameRunning(mcdkPath: string, workspacePath: string): Promise<boolean> {
+    const sessions = await runMcdkCommand<Array<{ launch?: { startedBy?: string } }>>(
+        mcdkPath,
+        ['ps', '--project', workspacePath]
+    );
+    return sessions.some(session => session.launch?.startedBy === 'editor');
+}
+
 function runMcdkCommand<T>(
     mcdkPath: string,
     args: string[],

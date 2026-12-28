@@ -3,7 +3,9 @@ import { promises as fs } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import test from 'node:test';
-import { installGame, listGameVersions, repairMacExecutables, resolveMcdkPath } from './mcdkCli';
+import {
+    installGame, isEditorGameRunning, listGameVersions, repairMacExecutables, resolveMcdkPath
+} from './mcdkCli';
 
 const workspace = path.resolve('workspace');
 const extension = path.resolve('extension');
@@ -49,9 +51,13 @@ test('macOS executables get their permission back', { skip: process.platform ===
 /**
  * 用 node 顶替 mcdk：`node games …` 会执行当前目录下的 games.js
  */
-async function withFakeMcdk(script: string, run: (mcdkPath: string) => Promise<void>): Promise<void> {
+async function withFakeMcdk(
+    script: string,
+    run: (mcdkPath: string) => Promise<void>,
+    command = 'games'
+): Promise<void> {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'mcdev-mcdk-'));
-    await fs.writeFile(path.join(directory, 'games.js'), script);
+    await fs.writeFile(path.join(directory, `${command}.js`), script);
     const previous = process.cwd();
     process.chdir(directory);
     try {
@@ -97,4 +103,13 @@ test('a failed import carries the reason from mcdk', async () => {
     await withFakeMcdk(script, async mcdk => {
         await assert.rejects(installGame(mcdk, 'x.apk', () => undefined), { message: '这不是手机版测试工具的 APK' });
     });
+});
+
+test('only games started by an editor count as running', async () => {
+    const sessions = [{ name: 'a', launch: { background: true } }, { name: 'default', launch: { startedBy: 'editor' } }];
+    for (const [listed, running] of [[sessions, true], [sessions.slice(0, 1), false], [[], false]] as const) {
+        await withFakeMcdk(`console.log(${JSON.stringify(JSON.stringify(listed))})`, async mcdk => {
+            assert.equal(await isEditorGameRunning(mcdk, workspace), running);
+        }, 'ps');
+    }
 });

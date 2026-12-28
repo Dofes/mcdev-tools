@@ -13,6 +13,7 @@ import * as vscode from 'vscode';
 import * as net from 'net';
 import { HostBridgeManager, PreparedHostBridgeLaunch } from '../../hostBridge';
 import { ensureGameImported, getMcdkPath } from '../../native/mcdk';
+import { isEditorGameRunning } from '../../native/mcdkCli';
 import {
     PtvsdDebugSession,
     PtvsdDebugConfig,
@@ -50,6 +51,29 @@ async function isDebugPortActive(host: string, port: number): Promise<boolean> {
 
         socket.connect(port, host);
     });
+}
+
+/**
+ * 是否以子进程模式启动，也就是加入正在运行的游戏；用户取消时返回 undefined
+ *
+ * Windows 上有游戏在运行就是。macOS 上只看这个工程自己的游戏，由用户选择联机还是单独再开一个
+ */
+export async function resolveSubprocessMode(
+    mcdkPath: string,
+    workspacePath: string
+): Promise<boolean | undefined> {
+    if (process.platform !== 'darwin') {
+        return isModpcRunning();
+    }
+    // 查询失败时照常启动，由 mcdk 在终端中说明原因
+    if (!await isEditorGameRunning(mcdkPath, workspacePath).catch(() => false)) {
+        return false;
+    }
+    const choice = await vscode.window.showQuickPick([
+        { label: '联机', detail: '加入正在运行的存档，成为另一个客户端', join: true },
+        { label: '单独再开一个', detail: '打开另一个存档，和正在运行的游戏互不影响', join: false }
+    ], { placeHolder: '这个工程已经有游戏在运行' });
+    return choice?.join;
 }
 
 /**
@@ -203,6 +227,12 @@ export async function launchPtvsdDebugSession(
         return undefined;
     }
 
+    // 检查是否已有 Minecraft 进程在运行（sub 模式）
+    const mcRunning = await resolveSubprocessMode(mcdkPath, workspaceFolder.uri.fsPath);
+    if (mcRunning === undefined) {
+        return undefined;
+    }
+
     // 创建会话（分配端口）
     let session: PtvsdDebugSession;
     try {
@@ -215,9 +245,6 @@ export async function launchPtvsdDebugSession(
         vscode.window.showErrorMessage(msg);
         return undefined;
     }
-
-    // 检查是否已有 Minecraft 进程在运行（sub 模式）
-    const mcRunning = await isModpcRunning();
 
     // 设置环境变量，MCDK 会读取这些变量来配置 ptvsd
     const env: NodeJS.ProcessEnv = {
@@ -342,7 +369,10 @@ export async function launchNewInstance(
     }
 
     // 检查是否已有 Minecraft 进程在运行（sub 模式）
-    const mcRunning = await isModpcRunning();
+    const mcRunning = await resolveSubprocessMode(mcdkPath, workspaceFolder.uri.fsPath);
+    if (mcRunning === undefined) {
+        return undefined;
+    }
 
     // 创建会话（分配新端口）
     let session: PtvsdDebugSession;

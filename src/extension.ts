@@ -218,7 +218,10 @@ async function runMcdk(): Promise<void> {
     }
 
     // 检查是否已有 Minecraft 进程在运行（sub 模式）
-    const mcRunning = await ptvsd.isModpcRunning();
+    const mcRunning = await ptvsd.resolveSubprocessMode(mcdkPath, workspaceFolder.uri.fsPath);
+    if (mcRunning === undefined) {
+        return;
+    }
 
     // 不设置 ptvsd 环境变量，正常启动（无调试）
     const env: NodeJS.ProcessEnv = { 
