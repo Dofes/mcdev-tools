@@ -56,6 +56,7 @@ export interface I18nText {
   logProtocolSaf: string;
   logProtocolDefaultTooltip: string;
   logProtocolSafTooltip: string;
+  windowsOnly: string;
   gameRules: string;
   gameOptions: string;
   resetWorld: string;
@@ -396,6 +397,7 @@ export const i18n: Record<string, I18nText> = {
     logProtocolSaf: 'SAF',
     logProtocolDefaultTooltip: 'The default log handling method collects Python logs by replacing the standard output stream.',
     logProtocolSafTooltip: 'The official built-in standard protocol covers Python and more. It is more complete, but may have protocol compatibility issues.',
+    windowsOnly: 'Windows only',
     gameRules: 'Game Rules',
     gameOptions: 'Game Options',
     resetWorld: 'Reset World',
@@ -735,6 +737,7 @@ export const i18n: Record<string, I18nText> = {
     logProtocolSaf: 'SAF',
     logProtocolDefaultTooltip: '默认的日志处理方案，通过改写标准输出流采取Python日志。',
     logProtocolSafTooltip: '官方内置标准的协议，包括但不限于Python部分，更为丰富，但存在协议兼容性。',
+    windowsOnly: '仅 Windows',
     gameRules: '游戏规则',
     gameOptions: '游戏选项',
     resetWorld: '重置世界',

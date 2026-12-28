@@ -661,6 +661,11 @@ body.vscode-high-contrast .control-group input[type="number"] {
   line-height: 1.35;
 }
 
+.log-protocol-field:disabled .log-protocol-segments {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 .log-protocol-segments {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
