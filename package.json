@@ -178,6 +178,7 @@
             {
                 "type": "mcdev-tools-inject",
                 "label": "MC Dev Tools Debug (Inject)",
+                "when": "isWindows",
                 "languages": [
                     "python"
                 ],
