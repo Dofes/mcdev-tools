@@ -9,6 +9,7 @@ import {
     getGameExecutablePaths,
     isGameExecutableDiscoverySupported
 } from '../native/gameDiscovery';
+import { getMcdkPath, importGame } from '../native/mcdk';
 
 /**
  * 侧边栏 Webview 提供者，用于可视化编辑 .mcdev.json
@@ -271,6 +272,15 @@ export class McDevToolsSidebarProvider implements vscode.WebviewViewProvider, vs
      * 处理浏览游戏可执行文件路径
      */
     private async handleBrowseGameExecutable(webview: vscode.Webview, currentPath?: string): Promise<void> {
+        if (process.platform === 'darwin') {
+            const version = await importGame(getMcdkPath(this._extensionUri.fsPath));
+            if (version) {
+                await this.handleGetGameExecutablePaths(webview);
+                webview.postMessage({ type: 'gameExecutableSelected', path: version });
+            }
+            return;
+        }
+
         let defaultUri: vscode.Uri | undefined;
         if (currentPath && currentPath.trim()) {
             try {
@@ -550,7 +560,7 @@ export class McDevToolsSidebarProvider implements vscode.WebviewViewProvider, vs
     <link href="${codiconsUri}" rel="stylesheet" />
     <link href="${styleUri}" rel="stylesheet" />
 </head>
-<body>
+<body data-platform="${process.platform}">
     <div id="root"></div>
     <script nonce="${nonce}" type="module" src="${scriptUri}"></script>
 </body>

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { vscode } from './vscode';
 import { i18n } from './i18n';
+import { isMac } from './platform';
 import { ModDir, McdevData } from './types';
 import { ModDirectories } from './components/ModDirectories';
 import { WorldSettings } from './components/WorldSettings';
@@ -13,6 +14,9 @@ import { LauncherSettings } from './components/LauncherSettings';
 import { McpServerConfig } from './components/McpServerConfig';
 import { AssistantMcpLink } from './components/AssistantMcpLink';
 import './App.css';
+
+// macOS 按版本选择游戏，Windows 按路径选择，两者在配置中互不影响
+const GAME_FIELD = isMac ? 'macos_game_version' : 'game_executable_path';
 
 function App() {
   const [lang, setLang] = useState<string>('en');
@@ -82,7 +86,7 @@ function App() {
         case 'gameExecutableSelected':
           setData(prev => ({
             ...prev,
-            game_executable_path: msg.path
+            [GAME_FIELD]: msg.path
           }));
           setHasChanges(true);
           break;
@@ -377,11 +381,11 @@ function App() {
       {/* Launcher Settings */}
       <LauncherSettings
         t={t}
-        gameExecutablePath={data.game_executable_path || ''}
+        gameExecutablePath={data[GAME_FIELD] || ''}
         onGameExecutablePathChange={(path) => {
           setData(prev => ({
             ...prev,
-            game_executable_path: path || undefined
+            [GAME_FIELD]: path || undefined
           }));
           setHasChanges(true);
         }}
