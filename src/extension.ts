@@ -1,9 +1,10 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
-import * as path from 'path';
 import { isMinecraftAddonWorkspace } from './utils';
 import { McDevToolsSidebarProvider } from './sidebar';
 import { dynamicLibraryManager } from './native/dynamicLibraryManager';
+import { getMcdkPath } from './native/mcdk';
+import { repairMacExecutables } from './native/mcdkCli';
 import { GameDebuggerPanel, HostBridgeManager, PreparedHostBridgeLaunch } from './hostBridge';
 import { shutdownAllNativeProfilerCaptures } from './hostBridge/nativeProfilerCapture';
 import { McdevConfigStore } from './config';
@@ -21,6 +22,9 @@ let gameDebuggerPanel: GameDebuggerPanel | undefined;
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
     console.log('Minecraft ModPC Debug 插件已激活');
     extensionContext = context;
+    if (process.platform === 'darwin') {
+        await repairMacExecutables(context.extensionPath);
+    }
 
     mcdevConfigStore = new McdevConfigStore();
     context.subscriptions.push(mcdevConfigStore);
@@ -188,7 +192,7 @@ async function showSidebarPanel(context: vscode.ExtensionContext): Promise<void>
 }
 
 /**
- * 运行 mcdk.exe（无调试模式，Ctrl+F5）
+ * 运行 mcdk（无调试模式，Ctrl+F5）
  */
 async function runMcdk(): Promise<void> {
     const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
@@ -197,17 +201,10 @@ async function runMcdk(): Promise<void> {
         return;
     }
 
-    const config = vscode.workspace.getConfiguration('mcdev-tools');
-    const mcdkPathConfig = config.get<string>('mcdkPath', '');
-
-    const mcdkPath = mcdkPathConfig
-        ? (path.isAbsolute(mcdkPathConfig)
-            ? mcdkPathConfig
-            : path.join(workspaceFolder.uri.fsPath, mcdkPathConfig))
-        : path.join(extensionContext.extensionPath, 'bin', 'native', 'windows', 'x64', 'mcdk.exe');
+    const mcdkPath = getMcdkPath(extensionContext.extensionPath);
 
     if (!fs.existsSync(mcdkPath)) {
-        vscode.window.showErrorMessage(`找不到 mcdk.exe: ${mcdkPath}`);
+        vscode.window.showErrorMessage(`找不到 mcdk: ${mcdkPath}`);
         return;
     }
 

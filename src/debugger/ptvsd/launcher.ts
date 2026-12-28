@@ -10,9 +10,9 @@
  */
 
 import * as vscode from 'vscode';
-import * as path from 'path';
 import * as net from 'net';
 import { HostBridgeManager, PreparedHostBridgeLaunch } from '../../hostBridge';
+import { getMcdkPath } from '../../native/mcdk';
 import {
     PtvsdDebugSession,
     PtvsdDebugConfig,
@@ -24,22 +24,6 @@ import {
 } from './index';
 import { saveSession, getLastSession, clearSession } from './storage';
 import { isModpcRunning } from './processDetector';
-
-/**
- * 获取 mcdk.exe 路径
- */
-export function getMcdkPath(
-    workspaceFolder: vscode.WorkspaceFolder,
-    mcdkPathConfig: string,
-    extensionPath: string
-): string {
-    if (mcdkPathConfig) {
-        return path.isAbsolute(mcdkPathConfig)
-            ? mcdkPathConfig
-            : path.join(workspaceFolder.uri.fsPath, mcdkPathConfig);
-    }
-    return path.join(extensionPath, 'bin', 'native', 'windows', 'x64', 'mcdk.exe');
-}
 
 /**
  * 检查端口是否有调试器在监听
@@ -206,8 +190,7 @@ export async function launchPtvsdDebugSession(
     // 获取配置
     const globalConfig = vscode.workspace.getConfiguration('mcdev-tools');
     const timeout = launchConfig.timeout ?? globalConfig.get<number>('timeout', 60000);
-    const mcdkPathConfig = launchConfig.mcdkPath ?? globalConfig.get<string>('mcdkPath', '');
-    const mcdkPath = getMcdkPath(workspaceFolder, mcdkPathConfig, extensionPath);
+    const mcdkPath = getMcdkPath(extensionPath, launchConfig.mcdkPath);
 
     // 检查是否有活动会话可以重新附加
     const existingSession = await tryReattachExistingSession(ptvsdConfig);
@@ -348,8 +331,7 @@ export async function launchNewInstance(
     // 获取配置
     const globalConfig = vscode.workspace.getConfiguration('mcdev-tools');
     const timeout = globalConfig.get<number>('timeout', 60000);
-    const mcdkPathConfig = globalConfig.get<string>('mcdkPath', '');
-    const mcdkPath = getMcdkPath(workspaceFolder, mcdkPathConfig, extensionPath);
+    const mcdkPath = getMcdkPath(extensionPath);
 
     // 检查是否已有 Minecraft 进程在运行（sub 模式）
     const mcRunning = await isModpcRunning();
