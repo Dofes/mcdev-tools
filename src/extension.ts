@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import { isMinecraftAddonWorkspace } from './utils';
 import { McDevToolsSidebarProvider } from './sidebar';
 import { dynamicLibraryManager } from './native/dynamicLibraryManager';
-import { getMcdkPath } from './native/mcdk';
+import { ensureGameImported, getMcdkPath } from './native/mcdk';
 import { repairMacExecutables } from './native/mcdkCli';
 import { GameDebuggerPanel, HostBridgeManager, PreparedHostBridgeLaunch } from './hostBridge';
 import { shutdownAllNativeProfilerCaptures } from './hostBridge/nativeProfilerCapture';
@@ -205,6 +205,10 @@ async function runMcdk(): Promise<void> {
 
     if (!fs.existsSync(mcdkPath)) {
         vscode.window.showErrorMessage(`找不到 mcdk: ${mcdkPath}`);
+        return;
+    }
+
+    if (!await ensureGameImported(mcdkPath)) {
         return;
     }
 

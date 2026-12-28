@@ -12,7 +12,7 @@
 import * as vscode from 'vscode';
 import * as net from 'net';
 import { HostBridgeManager, PreparedHostBridgeLaunch } from '../../hostBridge';
-import { getMcdkPath } from '../../native/mcdk';
+import { ensureGameImported, getMcdkPath } from '../../native/mcdk';
 import {
     PtvsdDebugSession,
     PtvsdDebugConfig,
@@ -198,6 +198,10 @@ export async function launchPtvsdDebugSession(
         return existingSession;
     }
 
+    if (!await ensureGameImported(mcdkPath)) {
+        return undefined;
+    }
+
     // 创建会话（分配端口）
     let session: PtvsdDebugSession;
     try {
@@ -332,6 +336,9 @@ export async function launchNewInstance(
     const globalConfig = vscode.workspace.getConfiguration('mcdev-tools');
     const timeout = globalConfig.get<number>('timeout', 60000);
     const mcdkPath = getMcdkPath(extensionPath);
+    if (!await ensureGameImported(mcdkPath)) {
+        return undefined;
+    }
 
     // 检查是否已有 Minecraft 进程在运行（sub 模式）
     const mcRunning = await isModpcRunning();

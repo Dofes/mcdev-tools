@@ -3,7 +3,7 @@ import { promises as fs } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import test from 'node:test';
-import { repairMacExecutables, resolveMcdkPath } from './mcdkCli';
+import { installGame, listGameVersions, repairMacExecutables, resolveMcdkPath } from './mcdkCli';
 
 const workspace = path.resolve('workspace');
 const extension = path.resolve('extension');
@@ -44,4 +44,57 @@ test('macOS executables get their permission back', { skip: process.platform ===
     for (const file of files) {
         assert.equal((await fs.stat(file)).mode & 0o777, 0o755);
     }
+});
+
+/**
+ * 用 node 顶替 mcdk：`node games …` 会执行当前目录下的 games.js
+ */
+async function withFakeMcdk(script: string, run: (mcdkPath: string) => Promise<void>): Promise<void> {
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'mcdev-mcdk-'));
+    await fs.writeFile(path.join(directory, 'games.js'), script);
+    const previous = process.cwd();
+    process.chdir(directory);
+    try {
+        await run(process.execPath);
+    } finally {
+        process.chdir(previous);
+    }
+}
+
+test('imported game versions keep the order of mcdk', async () => {
+    const games = [{ version: '3.11.0.1', latest: true }, { version: '3.10.100.301421', latest: false }];
+    await withFakeMcdk(`console.log(${JSON.stringify(JSON.stringify({ configured: null, games }))})`, async mcdk => {
+        assert.deepEqual(await listGameVersions(mcdk), ['3.11.0.1', '3.10.100.301421']);
+    });
+});
+
+test('no imported game is an empty list although mcdk exits with an error', async () => {
+    const script = 'console.log(\'{"games":[]}\'); console.error("[ERROR] 没有游戏"); process.exitCode = 3;';
+    await withFakeMcdk(script, async mcdk => {
+        assert.deepEqual(await listGameVersions(mcdk), []);
+    });
+});
+
+test('a missing mcdk is reported instead of an empty list', async () => {
+    await assert.rejects(listGameVersions(path.join(workspace, 'mcdk')), /ENOENT/);
+});
+
+test('importing a game reports progress line by line and returns the version', async () => {
+    const script = [
+        'console.error("正在读取");',
+        'console.error("正在导入 " + process.argv.slice(2).join(" "));',
+        'console.log(JSON.stringify({ version: "3.10.100.301421", imported: true }));'
+    ].join('\n');
+    await withFakeMcdk(script, async mcdk => {
+        const progress: string[] = [];
+        assert.equal(await installGame(mcdk, 'a b.apk', message => progress.push(message)), '3.10.100.301421');
+        assert.deepEqual(progress, ['正在读取', '正在导入 install a b.apk']);
+    });
+});
+
+test('a failed import carries the reason from mcdk', async () => {
+    const script = 'console.error("正在读取\\n[ERROR] 这不是手机版测试工具的 APK"); process.exitCode = 3;';
+    await withFakeMcdk(script, async mcdk => {
+        await assert.rejects(installGame(mcdk, 'x.apk', () => undefined), { message: '这不是手机版测试工具的 APK' });
+    });
 });
